@@ -488,6 +488,14 @@ header h1 {
     transform: translateY(-1px);
 }
 
+.checkin-count {
+    margin-bottom: 12px;
+}
+
+.checkin-count:empty {
+    display: none;
+}
+
 .checkin-alert {
     min-height: 24px;
     border-radius: 12px;
@@ -614,12 +622,20 @@ header h1 {
     background: #8e44ad;
 }
 
+.checkin-btn.absent {
+    background: #a33232;
+}
+
 .checkin-btn.active {
     box-shadow: 0 8px 16px rgba(39, 174, 96, 0.35);
 }
 
 .checkin-btn.secondary.active {
     box-shadow: 0 8px 16px rgba(142, 68, 173, 0.35);
+}
+
+.checkin-btn.absent.active {
+    box-shadow: 0 8px 16px rgba(163, 50, 50, 0.35);
 }
 
 .checkin-btn:disabled {
