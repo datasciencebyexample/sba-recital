@@ -37,7 +37,7 @@ class CheckinPage {
 
         this.isLoading = true;
         this.refreshBtn.disabled = true;
-        this.setAlert('Loading Saturday check-in…', 'info');
+        this.setAlert('Loading Sunday check-in…', 'info');
 
         try {
             const response = await fetch(CHECKIN_ENDPOINT, { cache: 'no-store' });
