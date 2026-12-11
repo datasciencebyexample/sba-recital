@@ -6,6 +6,11 @@ const ATTENDANCE_ACTIONS = [
     { field: 'absent', label: 'Absent', style: 'absent' }
 ];
 
+const ATTENDANCE_FILTERS = {
+    absent: { countSuffix: ' absent', emptyMessage: 'No performers are marked absent.' },
+    check_out: { countSuffix: ' checked out', emptyMessage: 'No performers have checked out.' }
+};
+
 class CheckinPage {
     constructor() {
         this.actors = null;
@@ -20,7 +25,7 @@ class CheckinPage {
 
         this.searchInput.addEventListener('input', () => this.renderList());
         this.filterSelect.addEventListener('change', () => {
-            if (this.filterSelect.value === 'absent') {
+            if (ATTENDANCE_FILTERS[this.filterSelect.value]) {
                 this.searchInput.value = '';
                 this.fetchStatus();
             }
@@ -71,18 +76,19 @@ class CheckinPage {
         }
 
         const query = this.searchInput.value.trim().toLowerCase();
-        const onlyAbsent = this.filterSelect.value === 'absent';
+        const field = this.filterSelect.value;
+        const status = ATTENDANCE_FILTERS[field];
         const visibleActors = this.actors.filter((actor) =>
-            (!onlyAbsent || actor.absent) && actor.name.toLowerCase().includes(query)
+            (!status || actor[field]) && actor.name.toLowerCase().includes(query)
         );
 
         const count = visibleActors.length;
         this.countEl.textContent = count
-            ? `${count} ${onlyAbsent ? 'absent ' : ''}performer${count === 1 ? '' : 's'}`
+            ? `${count} performer${count === 1 ? '' : 's'}${status?.countSuffix ?? ''}`
             : '';
         if (count === 0) {
             this.showEmpty(query ? 'No performers match your search.'
-                : onlyAbsent ? 'No performers are marked absent.' : 'No performers available.');
+                : status?.emptyMessage ?? 'No performers available.');
             return;
         }
 
