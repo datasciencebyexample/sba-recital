@@ -51,8 +51,6 @@ class RecitalProgram {
 
     async init() {
         await this.loadProgram();
-        this.updateDateTime();
-        setInterval(() => this.updateDateTime(), 1000);
 
         // Listen for localStorage changes from admin panel (fallback)
         window.addEventListener('storage', (e) => {
@@ -159,44 +157,12 @@ class RecitalProgram {
     }
 
     normalizeSequenceItem(item, idx) {
-        const detailEntries = [];
-        if (item['costumes/notes']) {
-            detailEntries.push({
-                label: 'Costumes / Notes',
-                value: item['costumes/notes']
-            });
-        }
-        if (item['quick change1']) {
-            detailEntries.push({
-                label: 'Quick Change 1',
-                value: item['quick change1']
-            });
-        }
-        if (item['quick change2']) {
-            detailEntries.push({
-                label: 'Quick Change 2',
-                value: item['quick change2']
-            });
-        }
-        if (item.boys) {
-            detailEntries.push({
-                label: 'Boys',
-                value: item.boys
-            });
-        }
-        if (item.parent_coordinator) {
-            detailEntries.push({
-                label: 'Parent Coordinator',
-                value: item.parent_coordinator
-            });
-        }
-
         return {
             order: (idx + 1).toString(),
             sequence: item.display_sequence || item.sequence || `Seq. ${idx + 1}`,
             title: item.title || 'Program Piece',
             actors: Array.isArray(item.actors) ? item.actors : [],
-            details: detailEntries
+            details: getSequenceDetails(item)
         };
     }
 
@@ -207,10 +173,6 @@ class RecitalProgram {
         }
 
         this.currentIndex = this.program.findIndex((item) => item.order === this.currentProgramIndex);
-    }
-
-    updateDateTime() {
-        document.getElementById('dateTime').textContent = 'June 6/7';
     }
 
     updateDisplay() {
@@ -244,10 +206,10 @@ class RecitalProgram {
         const detailMarkup = this.getDetailMarkup(current, 'current', this.currentIndex);
         currentItem.innerHTML = `
             <div class="program-number">
-                ${current.sequence}
+                ${escapeSequenceText(current.sequence)}
                 <span class="program-count">${this.currentIndex + 1} of ${this.program.length}</span>
             </div>
-            <div class="performer-name">${current.title}</div>
+            <div class="performer-name">${escapeSequenceText(current.title)}</div>
             <div class="actors-list"><strong>Performers:</strong> ${this.formatActors(current.actors)}</div>
             ${detailMarkup}
             <div class="status-indicator playing"></div>
@@ -271,10 +233,10 @@ class RecitalProgram {
             const detailMarkup = this.getDetailMarkup(first, 'next', 0);
             nextItem.innerHTML = `
                 <div class="program-number-small">
-                    ${first.sequence}
+                    ${escapeSequenceText(first.sequence)}
                     <span class="program-count">1 of ${this.program.length}</span>
                 </div>
-                <div class="performer-name">${first.title}</div>
+                <div class="performer-name">${escapeSequenceText(first.title)}</div>
                 <div class="actors-list"><strong>Performers:</strong> ${this.formatActors(first.actors)}</div>
                 ${detailMarkup}
             `;
@@ -293,10 +255,10 @@ class RecitalProgram {
         const detailMarkup = this.getDetailMarkup(next, 'next', nextIndex);
         nextItem.innerHTML = `
             <div class="program-number-small">
-                ${next.sequence}
+                ${escapeSequenceText(next.sequence)}
                 <span class="program-count">${nextIndex + 1} of ${this.program.length}</span>
             </div>
-            <div class="performer-name">${next.title}</div>
+            <div class="performer-name">${escapeSequenceText(next.title)}</div>
             <div class="actors-list"><strong>Performers:</strong> ${this.formatActors(next.actors)}</div>
             ${detailMarkup}
         `;
@@ -364,11 +326,11 @@ class RecitalProgram {
             const detailMarkup = this.getDetailMarkup(item, 'list', index);
             programItem.innerHTML = `
                 <div class="item-number">
-                    <div>${item.sequence}</div>
+                    <div>${escapeSequenceText(item.sequence)}</div>
                     <small>${index + 1} of ${this.program.length}</small>
                 </div>
                 <div class="item-info">
-                    <div class="item-performer">${item.title}</div>
+                    <div class="item-performer">${escapeSequenceText(item.title)}</div>
                     <div class="item-actors"><strong>Performers:</strong> ${this.formatActors(item.actors)}</div>
                     ${detailMarkup}
                 </div>
@@ -407,7 +369,7 @@ class RecitalProgram {
         if (!Array.isArray(actors) || actors.length === 0) {
             return 'To be announced';
         }
-        return actors.join(', ');
+        return escapeSequenceText(actors.join(', '));
     }
 
     getDetailMarkup(item, context, index) {
@@ -420,7 +382,7 @@ class RecitalProgram {
         const rows = details.map((detail) => `
             <div class="detail-row">
                 <span class="detail-label">${detail.label}</span>
-                <div class="detail-value">${this.formatDetailValue(detail.value)}</div>
+                <div class="detail-value">${escapeSequenceText(detail.value)}</div>
             </div>
         `).join('');
 
@@ -432,13 +394,6 @@ class RecitalProgram {
                 ${rows}
             </div>
         `;
-    }
-
-    formatDetailValue(value) {
-        if (!value) {
-            return '';
-        }
-        return value.replace(/\\r?\\n/g, '<br>');
     }
 }
 

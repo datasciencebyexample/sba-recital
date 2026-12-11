@@ -86,13 +86,7 @@ class AdminPanel {
             sequence: item.display_sequence || item.sequence || `Seq. ${idx + 1}`,
             title: item.title || 'Program Piece',
             actors: Array.isArray(item.actors) ? item.actors : [],
-            details: {
-                notes: item['costumes/notes'] || '',
-                quickChange1: item['quick change1'] || '',
-                quickChange2: item['quick change2'] || '',
-                boys: item.boys || '',
-                parentCoordinator: item.parent_coordinator || ''
-            },
+            details: getSequenceDetails(item),
             is_current: this.currentProgramIndex !== '-1' && this.currentProgramIndex === (idx + 1).toString()
         };
     }
@@ -130,7 +124,7 @@ class AdminPanel {
 
             programItem.innerHTML = `
                 <div class="item-info">
-                    <div class="item-performer">${item.sequence} - ${item.title}</div>
+                    <div class="item-performer">${escapeSequenceText(item.sequence)} - ${escapeSequenceText(item.title)}</div>
                     <div class="item-piece"><strong>Performers:</strong> ${this.formatActors(item.actors)}</div>
                     ${this.formatDetails(item.details)}
                 </div>
@@ -235,29 +229,16 @@ class AdminPanel {
         if (!Array.isArray(actors) || actors.length === 0) {
             return 'To be announced';
         }
-        return actors.join(', ');
+        return escapeSequenceText(actors.join(', '));
     }
 
     formatDetails(details) {
-        const rows = [];
-        if (details.notes) {
-            rows.push(`<div><strong>Costumes/Notes:</strong> ${details.notes}</div>`);
-        }
-        if (details.quickChange1) {
-            rows.push(`<div><strong>Quick Change 1:</strong> ${details.quickChange1}</div>`);
-        }
-        if (details.quickChange2) {
-            rows.push(`<div><strong>Quick Change 2:</strong> ${details.quickChange2}</div>`);
-        }
-        if (details.boys) {
-            rows.push(`<div><strong>Boys:</strong> ${details.boys}</div>`);
-        }
-        if (details.parentCoordinator) {
-            rows.push(`<div><strong>Parent Coordinator:</strong> ${details.parentCoordinator}</div>`);
-        }
-        if (rows.length === 0) {
+        if (details.length === 0) {
             return '';
         }
+        const rows = details.map(({ label, value }) =>
+            `<div class="detail-value"><strong>${label}:</strong> ${escapeSequenceText(value)}</div>`
+        );
         return `<div class="item-details">${rows.join('')}</div>`;
     }
 
