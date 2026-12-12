@@ -1,0 +1,84 @@
+.pdf-title {
+    text-transform: capitalize;
+    overflow-wrap: anywhere;
+}
+
+.pdf-reader {
+    display: grid;
+    grid-template-rows: auto minmax(0, 1fr);
+    height: 100vh;
+    height: 100dvh;
+    min-height: 0;
+    padding: 0;
+    font-family: system-ui, sans-serif;
+}
+
+.pdf-toolbar {
+    display: grid;
+    gap: 8px;
+    padding: 12px 16px;
+    border-bottom: 1px solid #aab9c9;
+    background: #f5f8fa;
+}
+
+.pdf-toolbar nav {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px 18px;
+}
+
+.pdf-toolbar a {
+    color: #1b5279;
+}
+
+.pdf-toolbar h1 {
+    font-size: clamp(1rem, 3vw, 1.35rem);
+}
+
+#pdf-search {
+    display: flex;
+    gap: 6px;
+    width: min(100%, 580px);
+}
+
+#pdf-search input,
+#pdf-search button {
+    min-height: 44px;
+    border: 1px solid #7a8fa3;
+    border-radius: 6px;
+    padding: 6px 8px;
+    font: inherit;
+}
+
+#pdf-search input {
+    flex: 1;
+    min-width: 0;
+    font-size: 16px;
+}
+
+#pdf-search button {
+    background: #eaf1f6;
+    color: #1b5279;
+    cursor: pointer;
+}
+
+#pdf-search button:disabled {
+    color: #526476;
+    opacity: 0.7;
+    cursor: default;
+}
+
+#pdf-status {
+    min-height: 1.25em;
+    font-size: 0.875rem;
+}
+
+.pdf-document {
+    position: relative;
+}
+
+#pdf-scroll {
+    position: absolute;
+    inset: 0;
+    overflow: auto;
+}
